@@ -68,6 +68,10 @@
         for b in steamwebhelper steamwebhelper.sh gldriverquery vulkandriverquery steamsysinfo steam; do
           chmod +x "$STEAMROOT/steamrtarm64/$b" 2>/dev/null || true
         done
+        # NixOS has no /bin/bash; Steam's helper scripts assume it exists.
+        for f in "$STEAMROOT"/steamrtarm64/*.sh "$STEAMROOT"/steam.sh; do
+          [ -f "$f" ] && sed -i '1s|^#!/bin/bash|#!/usr/bin/env bash|' "$f" 2>/dev/null || true
+        done
         # Steam's bundled libraries first: its SDL3 is newer than nixpkgs'.
         export LD_LIBRARY_PATH="$STEAMROOT/steamrtarm64:/run/current-system/sw/lib:${lib.makeLibraryPath libs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         exec "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
