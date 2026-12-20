@@ -122,6 +122,33 @@ in
     kdePackages.xdg-desktop-portal-kde
   ];
 
+  # fcitx5 owns the keyboard layout on KDE Wayland: at every start it writes its
+  # group's layout into kxkbrc, and its default group is plain "us". KWin keeps the
+  # layout it loaded at login, so this only showed after a hibernate resume made KWin
+  # re-read kxkbrc (2026-12-06: US layout after resume). Danish (no dead keys) first,
+  # Pinyin second (Ctrl+Space switches). force: fcitx5 rewrites this file on exit,
+  # and home-manager puts it back on every activation.
+  xdg.configFile."fcitx5/profile" = {
+    force = true;
+    text = ''
+      [Groups/0]
+      Name=Default
+      Default Layout=dk-nodeadkeys
+      DefaultIM=keyboard-dk-nodeadkeys
+
+      [Groups/0/Items/0]
+      Name=keyboard-dk-nodeadkeys
+      Layout=
+
+      [Groups/0/Items/1]
+      Name=pinyin
+      Layout=
+
+      [GroupOrder]
+      0=Default
+    '';
+  };
+
   home.file.".config/kwalletrc".text = ''
     [Wallet]
     Close When Idle=false
