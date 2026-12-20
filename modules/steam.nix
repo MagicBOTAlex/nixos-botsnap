@@ -51,7 +51,8 @@
         cups
         dbus
         expat
-        mesa
+        mesa.libgbm
+        sdl2-compat
         nspr
         nss
         pango
