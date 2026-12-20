@@ -5,6 +5,7 @@ in
 {
   imports = [
     ./modules/nvim.nix
+    ./modules/fish.nix
     ./configs/plasma6.nix
     ./configs/sharedPlasma.nix
     ./homeModules/btop.nix
