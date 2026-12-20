@@ -9,6 +9,7 @@ in
     ./configs/plasma6.nix
     ./configs/sharedPlasma.nix
     ./homeModules/btop.nix
+    ./homeModules/wezterm.nix
 
   ]
   ++ lib.optional (toggles.vscode.enable or false) ./homeModules/vscode.nix;
