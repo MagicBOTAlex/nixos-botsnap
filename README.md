@@ -87,8 +87,9 @@ are identical, so the store path is the same.
   `home/homeModules/wezterm.nix` and `modules/ydotool.nix`; both are included.
 - FEX-Emu is registered for x86-64 binaries; see `docs/fex.md` for the rootfs
   and the current Spotify state.
-- Hibernate (`systemctl hibernate`) works. After a resume, audio, battery
-  readings and the NPU stay off until the next reboot; Wi-Fi and Bluetooth come
-  back. `/swap/hibernate.swap` must never be recreated or moved, or the
+- Hibernate (`systemctl hibernate`) works: after a restore the display, audio
+  and mic, NPU, battery readings, Wi-Fi, Bluetooth, camera and video decode all
+  come back, and the restored session can sleep (s2idle) and wake on the power
+  button. `/swap/hibernate.swap` must never be recreated or moved, or the
   `resume_offset` in `modules/hibernate.nix` is wrong. Platform details:
   `snapdragon-nix/docs/hibernate.md`.
