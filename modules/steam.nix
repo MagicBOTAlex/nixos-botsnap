@@ -26,15 +26,6 @@
   config.nixos.modules.botsnap =
     { pkgs, lib, ... }:
     let
-      # Steam loads GTK 2, so the entire indicator stack must use its ABI.
-      gtk2Build = drv: (drv.override { gtk3 = pkgs.gtk2; }).overrideAttrs (old: {
-        pname = "${old.pname}-steam-gtk2";
-        configureFlags = map (f: if f == "--with-gtk=3" then "--with-gtk=2" else f) old.configureFlags;
-      });
-      trayIndicator = gtk2Build (pkgs.libappindicator.override {
-      libdbusmenu-gtk3 = gtk2Build pkgs.libdbusmenu-gtk3;
-      libindicator = gtk2Build pkgs.libindicator;
-    });
       libs = with pkgs; [
         sdl3
         sdl3-image
@@ -174,11 +165,14 @@
           mkdir -p "$(dirname "$ICON")"
           ffmpeg -y -loglevel error -i "$STEAMROOT/resource/steam_logo_big.tga" "$ICON" 2>/dev/null || true
         fi
+        if [ "$1" != -shutdown ]; then
+          systemctl --user start --no-block steam-tray.service || true
+        fi
         # Steam's bundled libraries first: its SDL3 is newer than nixpkgs'.
         # Set inside the FHS guest so the guest's own libraries cannot shadow
         # the bundled ones (same ordering as Valve's bootstrap).
         exec ${guestEnv}/bin/steam-fhs-env ${pkgs.coreutils}/bin/env \
-          "LD_LIBRARY_PATH=$STEAMROOT/steamrtarm64:${lib.makeLibraryPath ([ trayIndicator ] ++ libs)}:/run/current-system/sw/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+          "LD_LIBRARY_PATH=$STEAMROOT/steamrtarm64:${lib.makeLibraryPath libs}:/run/current-system/sw/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
       '';
       # No icon file is installed (no aarch64 steam package carries one), so
@@ -243,6 +237,12 @@
         pkgs.lsof
       ] ++ libs;
 
+      systemd.user.services.steam-tray = {
+        description = "Steam tray for Plasma";
+        partOf = [ "graphical-session.target" ];
+        path = [ steamWrapper ];
+        serviceConfig.ExecStart = "${pkgs.python3.withPackages (p: [ p.pyqt6 ])}/bin/python ${./steam-tray.py}";
+      };
       hardware.graphics.enable = true;
     };
 }
