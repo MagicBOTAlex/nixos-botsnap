@@ -2,7 +2,8 @@
 #
 # There is no aarch64 build of the Steam client in nixpkgs (`steam` is
 # x86_64-only), so this module installs the host libraries the native client
-# needs (sdl3, gtk2, libvpx, ibus, libva) plus a `steam` launcher. The client
+# needs (sdl3/sdl3-image, gtk2, libvpx, ibus, libva, ffmpeg, X11,
+# gdk-pixbuf/glib) plus a `steam` launcher. The client
 # itself is fetched into ~/.local/share/Steam by the launcher on first run
 # and updated by Steam afterwards. No FEX involved: the client is a real
 # aarch64 binary. (x86_64 games still go through FEX/box64 via Proton.)
@@ -18,10 +19,21 @@
     let
       libs = with pkgs; [
         sdl3
+        sdl3-image
         gtk2
         libvpx
         ibus
         libva
+        ffmpeg
+        gdk-pixbuf
+        glib
+        libX11
+        libXext
+        libXfixes
+        libXi
+        libXrandr
+        libXrender
+        libXtst
       ];
       steamWrapper = pkgs.writeShellScriptBin "steam" ''
         set -e
