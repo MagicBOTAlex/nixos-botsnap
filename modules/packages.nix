@@ -7,7 +7,7 @@
       repoPackages = with pkgs; [
         neovim wget iproute2 cheese pv curl fastfetch tree pigz ncdu screen
         nixfmt-tree ffmpeg kubectl kiwix unzip kdePackages.kdenlive
-        firefox wl-clipboard killall pinta arduino-ide arduino-cli
+        firefox filezilla wl-clipboard killall pinta arduino-ide arduino-cli
         wireguard-tools bruno argocd go immich-cli gparted prismlauncher
         mission-center ungoogled-chromium inkscape signal-desktop unrar dig
         alsa-utils alsa-tools pulseaudioFull dnsmasq hunspell
