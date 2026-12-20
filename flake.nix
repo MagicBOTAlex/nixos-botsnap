@@ -8,6 +8,10 @@
     snapdragon.url = "github:MagicBOTAlex/snapdragon-nix";
     nixpkgs.follows = "snapdragon/nixpkgs";
 
+    # Newer packages on demand (pkgs.unstable.<name>, nix shell nixpkgs-unstable#<name>);
+    # the system itself stays on the platform's pinned nixpkgs.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
 
