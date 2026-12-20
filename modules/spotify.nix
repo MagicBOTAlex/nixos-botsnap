@@ -19,8 +19,8 @@
 # loader skips libraries of the wrong architecture, so the x86 directories the
 # Spotify wrapper prepends and these aarch64 ones coexist on one path.
 #
-# Building the x86_64 Spotify needs an x86_64 builder: `nrb` uses the desktop when
-# it is reachable; otherwise the path must already be in the store.
+# Building (and theming) the x86_64 Spotify needs an x86_64 builder: `nrb` uses the
+# desktop when it is reachable; otherwise the path must already be in the store.
 { inputs, ... }:
 {
   config.nixos.modules.botsnap =
@@ -30,7 +30,15 @@
         system = "x86_64-linux";
         config.allowUnfree = true;
       };
-      spotify = x86.spotify;
+      # Themed with spicetify (github:Gerg-L/spicetify-nix, GPL-3.0): the same theme and
+      # extensions as the desktop. Built from the x86_64 package set; the result is
+      # still the x86 Spotify, now with a patched xpui, and runs under box64 below.
+      spicePkgs = inputs.spicetify-nix.legacyPackages.x86_64-linux;
+      spotify = inputs.spicetify-nix.lib.mkSpicetify x86 {
+        enabledExtensions = with spicePkgs.extensions; [ adblock fullAppDisplay ];
+        theme = spicePkgs.themes.comfy;
+        wayland = false; # Xwayland, as the launcher already passes --ozone-platform=x11
+      };
 
       nativeLibs = with pkgs; [
         nss nspr cups.lib mesa libgbm systemd alsa-lib libdrm avahi gnutls p11-kit
