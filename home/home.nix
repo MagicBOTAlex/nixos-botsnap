@@ -24,8 +24,5 @@ in
 
   home.stateVersion = "25.11";
 
-  # home.file.".local/share/fonts/CozetteVector-nerd.ttf".source =
-  #   builtins.fetchurl "https://deprived.dev/assets/CozetteVector-nerd.ttf";
-
   fonts.fontconfig.enable = true;
 }

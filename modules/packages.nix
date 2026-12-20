@@ -21,6 +21,18 @@
     {
       environment.systemPackages = lib.filter available repoPackages;
 
+      fonts.packages = [
+        (pkgs.runCommand "cozette-vector-nerd" {
+          src = pkgs.fetchurl {
+            url = "https://static.deprived.dev/CozetteVector-nerd.ttf";
+            hash = "sha256-ARPAIDFCUOHnlMywNBA6jagEiKxprXK9MtW/z4z1pfU=";
+          };
+        } ''
+          mkdir -p $out/share/fonts/truetype
+          cp $src $out/share/fonts/truetype/CozetteVector-nerd.ttf
+        '')
+      ];
+
       virtualisation.docker.enable = true;
       services.printing.enable = true;
 
