@@ -13,7 +13,7 @@
         interpreter = "${pkgs.fex}/bin/FEX";
         magicOrExtension = ''\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00'';
         mask = ''\xff\xff\xff\xff\xff\xfe\xfe\x00\x00\x00\x00\x00\x00\x00\x00\x00\xfe\xff\xff\xff'';
-        preserveArgv0 = true;
+        preserveArgvZero = true;
         fixBinary = true;
       };
     };
