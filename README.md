@@ -1,38 +1,64 @@
-# botsnap
+# botsnap-nixos
 
 Personal NixOS configuration for **botsnap**, an Acer Aspire 14 AI
 (Snapdragon X1P42100). The hardware platform — kernel, device tree, firmware,
-drivers — comes from the [`snapdragon`](../snapdragon) flake.
+drivers — comes from the [`snapdragon`](https://github.com/MagicBOTAlex/snapdragon)
+flake.
 
-The flake follows the [dendritic pattern](https://github.com/mightyiam/dendritic):
-every file under `modules/` is a flake-parts module, `flake.nix` only wires
-inputs and the import tree.
+Dendritic pattern: `flake.nix` only wires inputs and imports `modules/`.
+Every file in `modules/` is a flake-parts module that adds to one
+`nixos.modules.botsnap` deferred module.
 
 ## Layout
 
 ```
 modules/
-  host.nix       the NixOS configuration (imports the platform + this repo)
-  options.nix    the nixos.modules.botsnap option
-  user.nix       the botsnap account and SSH keys
-  system.nix     hostname, locale, nix settings
-  desktop.nix    Plasma 6, SDDM, autologin
-  packages.nix   packages and services
-  firmware.nix   path to the local vendor firmware
+  options.nix        the nixos.modules.botsnap option
+  host.nix           nixosConfigurations.botsnap (platform + this repo)
+  user.nix           the botsnap account and SSH keys
+  system.nix         hostname, locale, nix settings
+  desktop.nix        Plasma 6, SDDM, autologin
+  packages.nix       packages and services
+  dev.nix            python, node, nvim tooling, platformio, mosh, nix-ld
+  input-method.nix   fcitx5
+  evremap.nix        keyboard remaps
+  ydotool.nix        ydotool daemon for the keyboard-mouse hotkeys
+  firmware.nix       path to the local vendor firmware
+  fex.nix            FEX-Emu binfmt for x86_64 binaries
 home/
-  home.nix       home-manager entry point
-  configs/       plasma-manager configuration (desktop, shortcuts, wallpaper)
-  modules/       editor and shell configuration
+  home.nix           home-manager entry point
+  modules/fish.nix   aliases and abbreviations
+  modules/nvim.nix   editor configuration
+  homeModules/       wezterm and btop configuration
+  configs/           plasma-manager configuration
+docs/
+  keybinds.md        every custom shortcut
+  fex.md             FEX/rootfs state
 ```
 
 ## Build and switch
 
-The platform flake is private for now, so builds override its input:
+The platform flake is private, so local builds override its input:
 
 ```sh
-nixos-rebuild switch --flake .#botsnap \
-  --override-input snapdragon path:/home/botsnap/projects/snapdragon
+cd ~/projects/botsnap-nixos
+nix build --impure --override-input snapdragon path:~/projects/snapdragon \
+  -o result .#nixosConfigurations.botsnap.config.system.build.toplevel
+
+sudo nix-env -p /nix/var/nix/profiles/system --set "$(readlink -f result)"
+sudo "$(readlink -f result)"/bin/switch-to-configuration switch
 ```
 
-Evaluation is impure because the vendor firmware is referenced by a local
-absolute path.
+Evaluation is impure because the optional vendor firmware is referenced by an
+absolute local path (`modules/firmware.nix`).
+
+## Notes
+
+- `home/configs/sharedPlasma.nix` uses `overrideConfig = false`, so
+  plasma-manager merges into the existing KDE configuration instead of
+  replacing it. Shortcuts and other settings changed in System Settings
+  persist across rebuilds.
+- The wezterm hotkey (`Meta+F1`) and the ydotool keyboard-mouse hotkeys need
+  `home/homeModules/wezterm.nix` and `modules/ydotool.nix`; both are included.
+- FEX-Emu is registered for x86-64 binaries; see `docs/fex.md` for the rootfs
+  and the current Spotify state.
