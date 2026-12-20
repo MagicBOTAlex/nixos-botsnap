@@ -11,7 +11,8 @@
 # The one piece that must exist before launch is the ~/.steam symlinks;
 # the wrapper creates them if missing. LD_LIBRARY_PATH carries the host
 # libraries steamui.so dlopens (libSDL3, gtk2, libvpx, ibus), since NixOS
-# has no global library path.
+# has no global library path. Also installs a .desktop entry: KRunner/Kickoff
+# only index those, so without it Steam is invisible in the launcher search.
 { config, ... }:
 {
   config.nixos.modules.botsnap =
@@ -90,10 +91,63 @@
         export LD_LIBRARY_PATH="$STEAMROOT/steamrtarm64:/run/current-system/sw/lib:${lib.makeLibraryPath libs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         exec "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
       '';
+      # No icon file is installed (no aarch64 steam package carries one), so
+      # Icon=steam falls back to the generic application icon in launchers.
+      steamDesktop = pkgs.writeTextFile {
+        name = "steam.desktop";
+        destination = "/share/applications/steam.desktop";
+        text = ''
+          [Desktop Entry]
+          Name=Steam
+          Comment=Access your Steam library and store
+          GenericName=Digital distribution platform
+          Exec=steam %U
+          Icon=steam
+          Terminal=false
+          Type=Application
+          Categories=Network;FileTransfer;Game;
+          MimeType=x-scheme-handler/steam;x-scheme-handler/steam+vr;
+          StartupWMClass=Steam
+          StartupNotify=true
+          Keywords=store;games;community;
+          Actions=Store;Library;Community;Friends;Servers;BigPicture;
+
+          [Desktop Action Store]
+          Name=Store
+          Exec=steam steam://store
+          Icon=steam
+
+          [Desktop Action Library]
+          Name=Library
+          Exec=steam steam://library
+          Icon=steam
+
+          [Desktop Action Community]
+          Name=Community
+          Exec=steam steam://community
+          Icon=steam
+
+          [Desktop Action Friends]
+          Name=Friends
+          Exec=steam steam://friends
+          Icon=steam
+
+          [Desktop Action Servers]
+          Name=Servers
+          Exec=steam steam://servers
+          Icon=steam
+
+          [Desktop Action BigPicture]
+          Name=Big Picture
+          Exec=steam steam://open/bigpicture
+          Icon=steam
+        '';
+      };
     in
     {
       environment.systemPackages = [
         steamWrapper
+        steamDesktop
         pkgs.curl
         pkgs.unzip
         pkgs.lsof
