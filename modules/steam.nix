@@ -37,6 +37,12 @@
         libglvnd
         libdrm
         libxcb
+        libICE
+        libSM
+        libXinerama
+        fontconfig
+        freetype
+        openal
       ];
       steamWrapper = pkgs.writeShellScriptBin "steam" ''
         set -e
