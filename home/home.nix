@@ -27,7 +27,7 @@ in
 
   home.file.".local/share/fonts/CozetteVector-nerd.ttf".source = pkgs.fetchurl {
     url = "https://deprived.dev/assets/CozetteVector-nerd.ttf";
-    sha256 = "sha256-ARPAIDFCUOHnlMywNBA6jagEiKxprXK9MtW/z4z1pfU=";
+    sha256 = "sha256-salXbhWgb+sGee3wdgyxbUtKfcUxYrtCqa5O/Yibv70=";
   };
 
   fonts.fontconfig.enable = true;
