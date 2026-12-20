@@ -5,7 +5,7 @@
     # Hardware platform (kernel, DTB, firmware, drivers).
     # Hardware platform. Local builds override this (private for now):
     #   --override-input snapdragon path:/home/botsnap/projects/snapdragon-nix
-    snapdragon.url = "github:MagicBOTAlex/snapdragon-nix/el2";
+    snapdragon.url = "github:MagicBOTAlex/snapdragon-nix";
     nixpkgs.follows = "snapdragon/nixpkgs";
 
     # Newer packages on demand (pkgs.unstable.<name>, nix shell nixpkgs-unstable#<name>);

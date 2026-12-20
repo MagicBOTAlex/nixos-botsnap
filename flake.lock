@@ -374,7 +374,6 @@
       },
       "original": {
         "owner": "MagicBOTAlex",
-        "ref": "el2",
         "repo": "snapdragon-nix",
         "type": "github"
       }
