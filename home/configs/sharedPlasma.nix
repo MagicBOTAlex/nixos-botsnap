@@ -97,6 +97,12 @@ in
         "Switch to Desktop 1" = "Ctrl+F1";
       };
       "services/systemsettings.desktop"."_launch" = [ ];
+      # Alt+Space is the qalculate hotkey (hotkeys.commands.qalculate above,
+      # like on the desktop), but KRunner's built-in default is also Alt+Space
+      # and wins the conflict, so move KRunner to Alt+F2 explicitly, like on
+      # the desktop. The two-field list mirrors the desktop's kglobalshortcutsrc
+      # entry verbatim (_launch=Search<TAB>Alt+F2).
+      "services/org.kde.krunner.desktop"."_launch" = [ "Search" "Alt+F2" ];
     };
 
     configFile = {
