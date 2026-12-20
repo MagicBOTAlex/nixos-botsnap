@@ -42,6 +42,7 @@ modules/
   ydotool.nix        ydotool daemon for the keyboard-mouse hotkeys
   firmware.nix       path to the local vendor firmware (laptop or build desktop)
   hibernate.nix      hibernation: swapfile, resume location, platform hooks
+  el2.nix            boot at EL2 (KVM) by default, "el1" entry as the fallback
   fex.nix            FEX-Emu binfmt for x86_64 binaries
   spotify.nix        x86_64 Spotify under box64, spicetify theme, jukebox icon
   self-build.nix     `nrb`: rebuild on the laptop, the desktop as builder if reachable
@@ -114,6 +115,12 @@ are identical, so the store path is the same.
   button. `/swap/hibernate.swap` must never be recreated or moved, or the
   `resume_offset` in `modules/hibernate.nix` is wrong. Platform details:
   `snapdragon-nix/docs/hibernate.md`.
+- Boots at EL2 with KVM (`modules/el2.nix`, snapdragon-nix `aspire.el2.default`):
+  every generation's main entry is EL2, and its "el1" entry (under Gunyah) is the
+  fallback and the one with the NPU. Hibernate and suspend-then-hibernate work at
+  both levels; boot the newest main entry after a hibernate (the other entry
+  refuses the image and starts fresh). Don't pin an entry with
+  `bootctl set-default`. Details: `snapdragon-nix/docs/el2.md`.
 - `systemctl poweroff` stays off, and `systemctl suspend-then-hibernate` works:
   s2idle, a timed wake after `HibernateDelaySec`, then hibernate. Both came
   from the platform (2026-12-06, see the walkthrough above).
