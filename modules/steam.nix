@@ -93,12 +93,20 @@
           networkmanager
           mesa
           vulkan-loader
+          # Tray icon: steamui dlopens libappindicator.so.1 (see symlink in
+          # extraBuildCommands below); without it there is no tray icon.
+          libappindicator-gtk3
         ]);
         includeClosures = true;
         runScript = pkgs.writeShellScript "steam-fhs-run" ''
           exec "$@"
         '';
-        extraBuildCommands = "cp -f $out/usr/{bin,sbin}/ldconfig";
+        extraBuildCommands = ''
+          cp -f $out/usr/{bin,sbin}/ldconfig
+          # Steam dlopens exactly "libappindicator.so.1"; nixpkgs'
+          # libappindicator-gtk3 ships it as libappindicator3.so.1.
+          ln -sf libappindicator3.so.1 $out/usr/lib64/libappindicator.so.1
+        '';
         profile = ''
           unset GIO_EXTRA_MODULES
           export XDG_DATA_DIRS="/run/opengl-driver/share:/usr/share:''${XDG_DATA_DIRS:-}"
