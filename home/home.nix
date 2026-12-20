@@ -25,10 +25,5 @@ in
   # home.file.".local/share/fonts/CozetteVector-nerd.ttf".source =
   #   builtins.fetchurl "https://deprived.dev/assets/CozetteVector-nerd.ttf";
 
-  home.file.".local/share/fonts/CozetteVector-nerd.ttf".source = pkgs.fetchurl {
-    url = "https://deprived.dev/assets/CozetteVector-nerd.ttf";
-    sha256 = "sha256-salXbhWgb+sGee3wdgyxbUtKfcUxYrtCqa5O/Yibv70=";
-  };
-
   fonts.fontconfig.enable = true;
 }
