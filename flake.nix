@@ -4,8 +4,8 @@
   inputs = {
     # Hardware platform (kernel, DTB, firmware, drivers).
     # Hardware platform. Local builds override this (private for now):
-    #   --override-input snapdragon path:/home/botsnap/projects/snapdragon
-    snapdragon.url = "github:MagicBOTAlex/snapdragon";
+    #   --override-input snapdragon path:/home/botsnap/projects/snapdragon-nix
+    snapdragon.url = "github:MagicBOTAlex/snapdragon-nix";
     nixpkgs.follows = "snapdragon/nixpkgs";
 
     flake-parts.url = "github:hercules-ci/flake-parts";

@@ -2,11 +2,11 @@
 
 Personal NixOS configuration for **botsnap**, an Acer Aspire 14 AI
 (Snapdragon X1P42100). The hardware platform — kernel, device tree, firmware,
-drivers — comes from the [`snapdragon`](https://github.com/MagicBOTAlex/snapdragon)
+drivers — comes from the [`snapdragon-nix`](https://github.com/MagicBOTAlex/snapdragon-nix)
 flake.
 
 The machine: [Acer Aspire 14 AI (A14-11M), Snapdragon X1, 32 GB / 1 TB, 14" IPS](https://www.elgiganten.dk/product/computer-kontor/computere/barbar-computer/acer-aspire-14-ai-snap-x1321024ips-14-copilot-pc/945761#specifications)
-— full specs in the `snapdragon` README.
+— full specs in the `snapdragon-nix` README.
 
 Dendritic pattern: `flake.nix` only wires inputs and imports `modules/`.
 Every file in `modules/` is a flake-parts module that adds to one
@@ -46,7 +46,7 @@ The platform flake is private, so local builds override its input:
 
 ```sh
 cd ~/projects/nixos-botsnap
-nix build --impure --override-input snapdragon path:~/projects/snapdragon \
+nix build --impure --override-input snapdragon path:$HOME/projects/snapdragon-nix \
   -o result .#nixosConfigurations.botsnap.config.system.build.toplevel
 
 sudo nix-env -p /nix/var/nix/profiles/system --set "$(readlink -f result)"
@@ -64,7 +64,7 @@ x86_64 machine the same command cross-compiles the kernel (see the platform's
 
 ```sh
 cd ~/Desktop/projects/2026/nixos-botsnap
-nix build --impure --override-input snapdragon path:$HOME/Desktop/projects/2026/snapdragon \
+nix build --impure --override-input snapdragon path:$HOME/Desktop/projects/2026/snapdragon-nix \
   --print-out-paths --no-link .#nixosConfigurations.botsnap.config.system.build.toplevel
 nix copy --no-check-sigs --to ssh-ng://botsnap@192.168.50.84 /nix/store/…-nixos-system-botsnap-…
 
@@ -73,7 +73,8 @@ sudo nix-env -p /nix/var/nix/profiles/system --set /nix/store/…-nixos-system-b
 sudo /nix/store/…-nixos-system-botsnap-…/bin/switch-to-configuration boot   # or switch
 ```
 
-`modules/firmware.nix` finds the vendor firmware in either place; the copies
+`modules/firmware.nix` finds the vendor firmware in `~/Downloads/acer/firmware-backup`
+on either machine (never in a repo); the copies
 are identical, so the store path is the same.
 
 ## Notes
@@ -90,4 +91,4 @@ are identical, so the store path is the same.
   readings and the NPU stay off until the next reboot; Wi-Fi and Bluetooth come
   back. `/swap/hibernate.swap` must never be recreated or moved, or the
   `resume_offset` in `modules/hibernate.nix` is wrong. Platform details:
-  `snapdragon/docs/hibernate.md`.
+  `snapdragon-nix/docs/hibernate.md`.

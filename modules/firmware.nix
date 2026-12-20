@@ -5,7 +5,7 @@ let
   # First copy that exists: on the laptop, or on the desktop that builds for
   # it (same content, so the same store path either way).
   candidates = [
-    /home/botsnap/projects/snapdragon/firmware-backup
+    /home/botsnap/Downloads/acer/firmware-backup
     /home/botmain/Downloads/acer/firmware-backup
   ];
   found = builtins.filter builtins.pathExists candidates;
