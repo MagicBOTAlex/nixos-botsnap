@@ -43,6 +43,10 @@ modules/
   firmware.nix       path to the local vendor firmware (laptop or build desktop)
   hibernate.nix      hibernation: swapfile, resume location, platform hooks
   fex.nix            FEX-Emu binfmt for x86_64 binaries
+  spotify.nix        x86_64 Spotify under box64, spicetify theme, jukebox icon
+  self-build.nix     `nrb`: rebuild on the laptop, the desktop as builder if reachable
+  unstable.nix       pkgs.unstable and the nixpkgs-unstable registry entry
+  wg-countr.nix      WireGuard to botserver (198.222.0.8) with a watchdog
 home/
   home.nix           home-manager entry point
   modules/fish.nix   aliases and abbreviations
@@ -99,8 +103,11 @@ are identical, so the store path is the same.
   persist across rebuilds.
 - The wezterm hotkey (`Meta+F1`) and the ydotool keyboard-mouse hotkeys need
   `home/homeModules/wezterm.nix` and `modules/ydotool.nix`; both are included.
-- FEX-Emu is registered for x86-64 binaries; see `docs/fex.md` for the rootfs
-  and the current Spotify state.
+- FEX-Emu is registered for x86-64 binaries; see `docs/fex.md` for the rootfs.
+- Spotify (x86_64-only) runs under box64, not FEX: FEX crashes it after a minute or
+  two. `modules/spotify.nix` registers box64 as the x86_64 handler in a private
+  binfmt_misc mount for Spotify and its helpers only, so FEX stays the global
+  handler. Theme: spicetify comfy with adblock and fullAppDisplay.
 - Hibernate (`systemctl hibernate`) works: after a restore the display, audio
   and mic, NPU, battery readings, Wi-Fi, Bluetooth, camera and video decode all
   come back, and the restored session can sleep (s2idle) and wake on the power

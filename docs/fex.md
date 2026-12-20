@@ -35,18 +35,13 @@ rootfs first.
 
 ## Spotify
 
-Spotify has no aarch64 build; the x86_64 client is installed inside the Fedora
-rootfs (deps: `gtk3`, `nss`, `alsa-lib`, `libayatana-appindicator-gtk3`, …).
+Spotify no longer goes through FEX. The x86_64 client from nixpkgs crashes under FEX
+after one or two minutes: a SEGV inside FEX itself, and a helper process killing
+itself. x86 Chromium runs fine under FEX with the same flags, and Spotify runs fine
+under qemu-user and natively on x86_64, so it is a FEX bug.
 
-State:
-
-- `spotify --version` prints `1.3.4.258.gc60b10b0946a` under FEX — the
-  emulator, the loader and the libraries all work.
-- The GUI does not start yet. GTK loads its SVG icons through glycin, which
-  spawns a `bwrap --unshare-all` sandbox; under FEX that helper exits
-  immediately, so GTK aborts. Separately, FEX's server socket is named after
-  the uid, which mismatches when the client runs as root inside a chroot.
-
-Options if this is picked up again: try `box64` with the same rootfs, try the
-Ubuntu 24.04 rootfs (different GTK/glycin), or use a native client
-(`ncspot`/`spotifyd`).
+`modules/spotify.nix` runs it under box64 instead. box64 translates only Spotify's own
+code and hands calls into GTK, GL, X11, NSS and so on to the native aarch64
+libraries, so GPU acceleration works (native Mesa, freedreno). The launcher registers
+box64 as the x86_64 handler in a private binfmt_misc mount (user + mount namespace),
+so FEX stays the handler for everything else.
