@@ -17,7 +17,9 @@ in
 
   programs.plasma = {
     enable = true;
-    overrideConfig = true;
+    # Merge into the existing KDE config instead of replacing it: replacing
+    # wipes every shortcut and component that is not declared here.
+    overrideConfig = false;
     workspace = {
       colorScheme = "BreezeDark";
       theme = "breeze_cursors";
