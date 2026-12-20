@@ -12,7 +12,7 @@
         home-manager.useUserPackages = true;
         home-manager.extraSpecialArgs = { inherit inputs; };
         home-manager.sharedModules = [ inputs.plasma-manager.homeModules.plasma-manager ];
-        home-manager.users.botsnap = import ../home;
+        home-manager.users.botsnap = import ../home/home.nix;
       }
     ];
   };
