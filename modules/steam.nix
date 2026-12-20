@@ -96,6 +96,7 @@
         steamWrapper
         pkgs.curl
         pkgs.unzip
+        pkgs.lsof
       ] ++ libs;
 
       hardware.graphics.enable = true;
