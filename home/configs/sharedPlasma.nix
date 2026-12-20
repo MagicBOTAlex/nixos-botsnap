@@ -17,6 +17,17 @@ in
 
   programs.plasma = {
     enable = true;
+    # Start-menu (Kickoff) button shows the NixOS snowflake, like the desktop
+    # (there it was set by hand). Only that one key is touched: declaring the
+    # panels here would rebuild the panel layout and drop manual changes.
+    startup.desktopScript."kickoff-nixos-icon".text = ''
+      panels().forEach(function (p) {
+        p.widgets("org.kde.plasma.kickoff").forEach(function (w) {
+          w.currentConfigGroup = ["General"];
+          w.writeConfig("icon", "nix-snowflake-white");
+        });
+      });
+    '';
     # Merge into the existing KDE config instead of replacing it: replacing
     # wipes every shortcut and component that is not declared here.
     overrideConfig = false;
