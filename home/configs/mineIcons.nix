@@ -16,16 +16,20 @@ let
   icons = {
     beacon = icon "beacon.png" "sha256-K06YsB5qV+sJJnh51umBXgP4wHQ+aZGvuXs5+Imb5/Y=";
     chest = icon "chest.png" "sha256-v3hP7D6b9b3qVOef4VlC4kHytaefdXYlFxAj2iaFxuo=";
+    diamondOre = icon "diamond_ore.png" "sha256-0DNaraiDEv25AVHUWYtt1JRDxyd0UTwKn5JFvDEyKwk=";
   };
 
-  # desktop file name -> { package; icon }
+  # desktop file name -> { package; icon; name (optional: new display name) }
   apps = {
     "firefox.desktop" = { package = pkgs.firefox; icon = icons.beacon; };
     "org.kde.dolphin.desktop" = { package = pkgs.kdePackages.dolphin; icon = icons.chest; };
+    # Vesktop, shown as Discord
+    "vesktop.desktop" = { package = pkgs.vesktop; icon = icons.diamondOre; name = "Discord"; };
   };
 
   withIcon = file: a: pkgs.runCommand "mine-icon-${file}" { } ''
-    sed "s|^Icon=.*|Icon=${a.icon}|" ${a.package}/share/applications/${file} > $out
+    sed -e "s|^Icon=.*|Icon=${a.icon}|" ${lib.optionalString (a ? name) ''
+      -e "s|^Name=.*|Name=${a.name}|" -e "/^Name\[/d" ''} ${a.package}/share/applications/${file} > $out
   '';
 in
 {
