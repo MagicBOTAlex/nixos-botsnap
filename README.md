@@ -80,7 +80,7 @@ x86_64 machine the same command cross-compiles the kernel (see the platform's
 cd ~/Desktop/projects/2026/nixos-botsnap
 nix build --impure --override-input snapdragon path:$HOME/Desktop/projects/2026/snapdragon-nix \
   --print-out-paths --no-link .#nixosConfigurations.botsnap.config.system.build.toplevel
-nix copy --no-check-sigs --to ssh-ng://botsnap@192.168.50.84 /nix/store/…-nixos-system-botsnap-…
+nix copy --no-check-sigs --to ssh-ng://botsnap@192.168.50.218 /nix/store/…-nixos-system-botsnap-…
 
 # on the laptop
 sudo nix-env -p /nix/var/nix/profiles/system --set /nix/store/…-nixos-system-botsnap-…
@@ -107,3 +107,8 @@ are identical, so the store path is the same.
   button. `/swap/hibernate.swap` must never be recreated or moved, or the
   `resume_offset` in `modules/hibernate.nix` is wrong. Platform details:
   `snapdragon-nix/docs/hibernate.md`.
+- `systemctl poweroff` stays off, and `systemctl suspend-then-hibernate` works:
+  s2idle, a timed wake after `HibernateDelaySec`, then hibernate. Both came
+  from the platform (2026-12-06, see the walkthrough above).
+- Battery charge limit: `charge_control_end_threshold` on `qcom-battmgr-bat`
+  works; at 80 % charging stops and holds. It is 100 % by default.

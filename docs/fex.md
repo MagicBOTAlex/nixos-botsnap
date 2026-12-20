@@ -17,6 +17,12 @@ Installed rootfs trees live in `~/.local/share/fex-emu/RootFS/`
 (Fedora 44 and Ubuntu 24.04 are both present) and `~/.config/fex-emu/Config.json`
 points at the default one.
 
+Checked 2026-12-06: a static x86-64 busybox, a dynamically linked x86-64 `hello`
+(Nix closure copied over) and an x86-64 Python 3.14 all run through the binfmt
+handler. A Python integer loop took 0.55 s under FEX against 0.31 s native.
+In `FEXBash`, bare command names still resolve to the native NixOS tools via `PATH`
+and `/etc` is the host's; the rootfs supplies the x86 libraries, it is not a chroot.
+
 Run something:
 
 ```sh
