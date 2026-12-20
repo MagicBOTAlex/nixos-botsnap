@@ -8,12 +8,21 @@
 # aarch64 binary. (x86_64 games still go through FEX/box64 via Proton.)
 #
 # The one piece that must exist before launch is the ~/.steam symlinks;
-# the wrapper creates them if missing.
+# the wrapper creates them if missing. LD_LIBRARY_PATH carries the host
+# libraries steamui.so dlopens (libSDL3, gtk2, libvpx, ibus), since NixOS
+# has no global library path.
 { config, ... }:
 {
   config.nixos.modules.botsnap =
     { pkgs, lib, ... }:
     let
+      libs = with pkgs; [
+        sdl3
+        gtk2
+        libvpx
+        ibus
+        libva
+      ];
       steamWrapper = pkgs.writeShellScriptBin "steam" ''
         set -e
         STEAMROOT="$HOME/.local/share/Steam"
@@ -38,19 +47,17 @@
         for b in steamwebhelper steamwebhelper.sh gldriverquery vulkandriverquery steamsysinfo steam; do
           chmod +x "$STEAMROOT/steamrtarm64/$b" 2>/dev/null || true
         done
+        export LD_LIBRARY_PATH="$STEAMROOT/steamrtarm64''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        export LD_LIBRARY_PATH="${lib.makeLibraryPath libs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         exec "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
       '';
     in
     {
-      environment.systemPackages = with pkgs; [
+      environment.systemPackages = [
         steamWrapper
-        sdl3
-        gtk2
-        libvpx
-        ibus
-        libva
-        unzip
-      ] ++ lib.optional (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.curl) pkgs.curl;
+        pkgs.curl
+        pkgs.unzip
+      ] ++ libs;
 
       hardware.graphics.enable = true;
     };
