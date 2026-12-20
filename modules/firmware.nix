@@ -6,7 +6,7 @@ let
   # it (same content, so the same store path either way).
   candidates = [
     /home/botsnap/projects/snapdragon/firmware-backup
-    /home/botmain/Desktop/projects/2026/purwa-nix/firmware-backup
+    /home/botmain/Downloads/acer/firmware-backup
   ];
   found = builtins.filter builtins.pathExists candidates;
   dir = if found == [ ] then null else builtins.head found;
