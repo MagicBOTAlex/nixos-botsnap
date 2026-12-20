@@ -13,6 +13,14 @@
 # libraries steamui.so dlopens (libSDL3, gtk2, libvpx, ibus), since NixOS
 # has no global library path. Also installs a .desktop entry: KRunner/Kickoff
 # only index those, so without it Steam is invisible in the launcher search.
+# The client runs inside a buildFHSEnv guest (adapted from
+# thatwhichisdev/steam-asahi, without muvm - this kernel is natively 4K-page).
+# Pressure-vessel game containers assume an FHS layout (/usr/bin/true,
+# /etc/ld.so.cache, /usr/share/vulkan/icd.d); on bare NixOS those probes fail
+# before a game starts ("bwrap: execvp true", missing ld.so.cache, no Vulkan
+# ICDs). The FHS guest gives the client's whole process tree that layout.
+# Games themselves should use ARM64 Proton (Windows builds); native x86_64
+# Linux games through the FEX-Emu compat tool are not supported by this setup.
 { config, ... }:
 {
   config.nixos.modules.botsnap =
@@ -59,6 +67,47 @@
         pango
         libxkbcommon
       ];
+      # FHS guest for the client: standard /bin, /usr/bin and ld.so.cache for
+      # Steam's pressure-vessel containers (see header). The ldconfig copy
+      # avoids a symlink loop in nested containers (Nixpkgs' Steam does this).
+      guestEnv = pkgs.buildFHSEnv {
+        name = "steam-fhs-env";
+        targetPkgs = p: libs ++ (with p; [
+          bash
+          coreutils
+          curl
+          file
+          findutils
+          gnugrep
+          gnused
+          gnutar
+          gzip
+          lsof
+          pciutils
+          procps
+          unzip
+          util-linux
+          xdg-user-dirs
+          xdg-utils
+          xz
+          networkmanager
+          mesa
+          vulkan-loader
+        ]);
+        includeClosures = true;
+        runScript = pkgs.writeShellScript "steam-fhs-run" ''
+          exec "$@"
+        '';
+        extraBuildCommands = "cp -f $out/usr/{bin,sbin}/ldconfig";
+        profile = ''
+          unset GIO_EXTRA_MODULES
+          export XDG_DATA_DIRS="/run/opengl-driver/share:/usr/share:''${XDG_DATA_DIRS:-}"
+          export LIBGL_DRIVERS_PATH=/run/opengl-driver/lib/dri
+          export __EGL_VENDOR_LIBRARY_DIRS=/run/opengl-driver/share/glvnd/egl_vendor.d
+          export SDL_JOYSTICK_DISABLE_UDEV=1
+        '';
+      };
+
       steamWrapper = pkgs.writeShellScriptBin "steam" ''
         set -e
         STEAMROOT="$HOME/.local/share/Steam"
@@ -77,6 +126,7 @@
         ln -sfn "$STEAMROOT" "$HOME/.steam/steam"
         ln -sfn "$STEAMROOT" "$HOME/.steam/root"
         ln -sfn "$STEAMROOT/linuxarm64" "$HOME/.steam/sdkarm64"
+        ln -sfn "$STEAMROOT/linux64" "$HOME/.steam/sdk64"
         ln -sfn "$STEAMROOT/steamrtarm64" "$STEAMROOT/steamrt64"
         touch "$STEAMROOT/.steam-enable-steamrt64-client"
         chmod -R u+rwx "$STEAMROOT/steamrtarm64" 2>/dev/null || true
@@ -87,9 +137,32 @@
         for f in "$STEAMROOT"/steamrtarm64/*.sh "$STEAMROOT"/steam.sh; do
           [ -f "$f" ] && sed -i '1s|^#!/bin/bash|#!/usr/bin/env bash|' "$f" 2>/dev/null || true
         done
+        # FEX-Emu's compat tool assumes FHS /usr/bin/printenv and dies with a
+        # traceback before FEX starts; patch it to a PATH lookup (idempotent).
+        FEXTOOL="$STEAMROOT/steamapps/common/FEX-Emu/fex-compat-tool"
+        [ -f "$FEXTOOL" ] && sed -i "s|'/usr/bin/printenv'|'printenv'|" "$FEXTOOL" 2>/dev/null || true
+        # pressure-vessel's capsule-capture-libs wants a readable ld.so.cache
+        # in its var dir; seed an empty-but-valid one if missing.
+        for pvroot in \
+          "$STEAMROOT/steamapps/common/SteamLinuxRuntime_sniper/pressure-vessel-arm64" \
+          "$STEAMROOT/steamapps/common/SteamLinuxRuntime_4-arm64/pressure-vessel"; do
+          if [ -d "$pvroot" ] && [ ! -s "$pvroot/var/cache/ldconfig/ld.so.cache" ]; then
+            mkdir -p "$pvroot/var/cache/ldconfig" 2>/dev/null || true
+            ldconfig -C "$pvroot/var/cache/ldconfig/ld.so.cache" 2>/dev/null || true
+          fi
+        done
+        # Steam Linux Runtime 4 (ARM64) launcher service tools, when installed
+        # in the default library (needed for ARM64 Proton launches).
+        runtime_tools="$STEAMROOT/steamapps/common/SteamLinuxRuntime_4-arm64/pressure-vessel/bin"
+        if [ -x "$runtime_tools/steam-runtime-launcher-service" ]; then
+          export PATH="$PATH:$runtime_tools"
+        fi
         # Steam's bundled libraries first: its SDL3 is newer than nixpkgs'.
-        export LD_LIBRARY_PATH="$STEAMROOT/steamrtarm64:/run/current-system/sw/lib:${lib.makeLibraryPath libs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-        exec "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
+        # Set inside the FHS guest so the guest's own libraries cannot shadow
+        # the bundled ones (same ordering as Valve's bootstrap).
+        exec ${guestEnv}/bin/steam-fhs-env ${pkgs.coreutils}/bin/env \
+          "LD_LIBRARY_PATH=$STEAMROOT/steamrtarm64:${lib.makeLibraryPath libs}:/run/current-system/sw/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+          "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
       '';
       # No icon file is installed (no aarch64 steam package carries one), so
       # Icon=steam falls back to the generic application icon in launchers.
