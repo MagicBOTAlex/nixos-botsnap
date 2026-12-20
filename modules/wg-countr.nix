@@ -12,8 +12,10 @@
     networking.wireguard.interfaces.wg-countr = {
       ips = [ "198.222.0.8/24" ];
       privateKeyFile = "/wireguard/wg-countr-privatekey";
-      # re-resolve deprived.dev when the home IP changes
-      dynamicEndpointRefreshSeconds = 300;
+      # Re-resolve deprived.dev every 25 s. At boot the tunnel starts before Wi-Fi is up,
+      # the name does not resolve, and with a long interval the laptop stayed unreachable
+      # for up to that long (300 s before 2026-12-06). This also follows home IP changes.
+      dynamicEndpointRefreshSeconds = 25;
       peers = [
         {
           # botserver
