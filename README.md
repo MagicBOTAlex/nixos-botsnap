@@ -1,9 +1,12 @@
-# botsnap-nixos
+# nixos-botsnap
 
 Personal NixOS configuration for **botsnap**, an Acer Aspire 14 AI
 (Snapdragon X1P42100). The hardware platform — kernel, device tree, firmware,
 drivers — comes from the [`snapdragon`](https://github.com/MagicBOTAlex/snapdragon)
 flake.
+
+The machine: [Acer Aspire 14 AI (A14-11M), Snapdragon X1, 32 GB / 1 TB, 14" IPS](https://www.elgiganten.dk/product/computer-kontor/computere/barbar-computer/acer-aspire-14-ai-snap-x1321024ips-14-copilot-pc/945761#specifications)
+— full specs in the `snapdragon` README.
 
 Dendritic pattern: `flake.nix` only wires inputs and imports `modules/`.
 Every file in `modules/` is a flake-parts module that adds to one
@@ -23,7 +26,8 @@ modules/
   input-method.nix   fcitx5
   evremap.nix        keyboard remaps
   ydotool.nix        ydotool daemon for the keyboard-mouse hotkeys
-  firmware.nix       path to the local vendor firmware
+  firmware.nix       path to the local vendor firmware (laptop or build desktop)
+  hibernate.nix      hibernation: swapfile, resume location, platform hooks
   fex.nix            FEX-Emu binfmt for x86_64 binaries
 home/
   home.nix           home-manager entry point
@@ -41,7 +45,7 @@ docs/
 The platform flake is private, so local builds override its input:
 
 ```sh
-cd ~/projects/botsnap-nixos
+cd ~/projects/nixos-botsnap
 nix build --impure --override-input snapdragon path:~/projects/snapdragon \
   -o result .#nixosConfigurations.botsnap.config.system.build.toplevel
 
@@ -51,6 +55,26 @@ sudo "$(readlink -f result)"/bin/switch-to-configuration switch
 
 Evaluation is impure because the optional vendor firmware is referenced by an
 absolute local path (`modules/firmware.nix`).
+
+### Building on the desktop (preferred)
+
+Building on the laptop takes half an hour or more for a kernel change. On an
+x86_64 machine the same command cross-compiles the kernel (see the platform's
+`build-pkgs.nix`); then copy the system over and activate it there:
+
+```sh
+cd ~/Desktop/projects/2026/nixos-botsnap
+nix build --impure --override-input snapdragon path:$HOME/Desktop/projects/2026/snapdragon \
+  --print-out-paths --no-link .#nixosConfigurations.botsnap.config.system.build.toplevel
+nix copy --no-check-sigs --to ssh-ng://botsnap@192.168.50.84 /nix/store/…-nixos-system-botsnap-…
+
+# on the laptop
+sudo nix-env -p /nix/var/nix/profiles/system --set /nix/store/…-nixos-system-botsnap-…
+sudo /nix/store/…-nixos-system-botsnap-…/bin/switch-to-configuration boot   # or switch
+```
+
+`modules/firmware.nix` finds the vendor firmware in either place; the copies
+are identical, so the store path is the same.
 
 ## Notes
 
@@ -62,3 +86,8 @@ absolute local path (`modules/firmware.nix`).
   `home/homeModules/wezterm.nix` and `modules/ydotool.nix`; both are included.
 - FEX-Emu is registered for x86-64 binaries; see `docs/fex.md` for the rootfs
   and the current Spotify state.
+- Hibernate (`systemctl hibernate`) works. After a resume, audio, battery
+  readings and the NPU stay off until the next reboot; Wi-Fi and Bluetooth come
+  back. `/swap/hibernate.swap` must never be recreated or moved, or the
+  `resume_offset` in `modules/hibernate.nix` is wrong. Platform details:
+  `snapdragon/docs/hibernate.md`.
