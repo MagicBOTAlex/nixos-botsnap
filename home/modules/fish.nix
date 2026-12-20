@@ -3,7 +3,7 @@
     enable = true;
 
     shellAliases = {
-      nrb = " sudo nixos-rebuild switch --flake /etc/nixos --impure  --fallback";
+      # nrb is a command now (modules/self-build.nix): builds with the desktop when reachable
       nrbr = "nrb && sudo reboot -f";
       ni = "nvim /etc/nixos/configuration.nix";
       bat = "upower -i /org/freedesktop/UPower/devices/battery_BAT0| grep -E 'state|percentage'";
