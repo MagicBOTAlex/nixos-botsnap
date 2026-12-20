@@ -26,18 +26,19 @@
   config.nixos.modules.botsnap =
     { pkgs, lib, ... }:
     let
+      # Steam loads GTK 2, so the entire indicator stack must use its ABI.
+      gtk2Build = drv: (drv.override { gtk3 = pkgs.gtk2; }).overrideAttrs (old: {
+        pname = "${old.pname}-steam-gtk2";
+        configureFlags = map (f: if f == "--with-gtk=3" then "--with-gtk=2" else f) old.configureFlags;
+      });
+      trayIndicator = gtk2Build (pkgs.libappindicator.override {
+      libdbusmenu-gtk3 = gtk2Build pkgs.libdbusmenu-gtk3;
+      libindicator = gtk2Build pkgs.libindicator;
+    });
       libs = with pkgs; [
         sdl3
         sdl3-image
         gtk2
-        # Tray icon: steamui dlopens libappindicator.so.1 at runtime; the
-        # gtk3 indicator + deps must be on LD_LIBRARY_PATH (wrapper creates
-        # a compat symlink named libappindicator.so.1 -> ...3.so.1).
-        gtk3
-        libdbusmenu-gtk3
-        libappindicator-gtk3
-        atk
-        libepoxy
         libvpx
         ibus
         libva
@@ -165,13 +166,6 @@
         if [ -x "$runtime_tools/steam-runtime-launcher-service" ]; then
           export PATH="$PATH:$runtime_tools"
         fi
-        # Tray icon compat: Steam dlopens exactly "libappindicator.so.1";
-        # nixpkgs ships it as libappindicator3.so.1. The guest ld.so.cache
-        # is a stub, so /usr/lib64 is never searched - provide the symlink
-        # on LD_LIBRARY_PATH instead (see exec line).
-        mkdir -p "$STEAMROOT/compat-libs"
-        ln -sf ${lib.getLib pkgs.libappindicator-gtk3}/lib/libappindicator3.so.1 \
-          "$STEAMROOT/compat-libs/libappindicator.so.1"
         # Install a real Steam app icon (the client ships only a TGA logo);
         # the .desktop entry's Icon=steam otherwise resolves to a generic
         # glyph in launchers/taskbars.
@@ -184,7 +178,7 @@
         # Set inside the FHS guest so the guest's own libraries cannot shadow
         # the bundled ones (same ordering as Valve's bootstrap).
         exec ${guestEnv}/bin/steam-fhs-env ${pkgs.coreutils}/bin/env \
-          "LD_LIBRARY_PATH=$STEAMROOT/compat-libs:$STEAMROOT/steamrtarm64:${lib.makeLibraryPath libs}:/run/current-system/sw/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+          "LD_LIBRARY_PATH=$STEAMROOT/steamrtarm64:${lib.makeLibraryPath ([ trayIndicator ] ++ libs)}:/run/current-system/sw/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
           "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
       '';
       # No icon file is installed (no aarch64 steam package carries one), so
