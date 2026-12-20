@@ -1,0 +1,57 @@
+# Steam: Valve's native aarch64 client (`steam_client_publicbeta_linuxarm64`).
+#
+# There is no aarch64 build of the Steam client in nixpkgs (`steam` is
+# x86_64-only), so this module installs the host libraries the native client
+# needs (sdl3, gtk2, libvpx, ibus, libva) plus a `steam` launcher. The client
+# itself is fetched into ~/.local/share/Steam by the launcher on first run
+# and updated by Steam afterwards. No FEX involved: the client is a real
+# aarch64 binary. (x86_64 games still go through FEX/box64 via Proton.)
+#
+# The one piece that must exist before launch is the ~/.steam symlinks;
+# the wrapper creates them if missing.
+{ config, ... }:
+{
+  config.nixos.modules.botsnap =
+    { pkgs, lib, ... }:
+    let
+      steamWrapper = pkgs.writeShellScriptBin "steam" ''
+        set -e
+        STEAMROOT="$HOME/.local/share/Steam"
+        ZIP="$HOME/Downloads/bins_linuxarm64_linuxarm64.zip"
+        mkdir -p "$STEAMROOT/package" "$HOME/Downloads" "$HOME/.steam"
+        if [ ! -x "$STEAMROOT/steamrtarm64/steam" ]; then
+          FILE=$(curl -s client-update.steamstatic.com/steam_client_publicbeta_linuxarm64 \
+            | grep -E '"file"[[:space:]]+"bins_linuxarm64_linuxarm64.zip' | cut -d '"' -f4 | head -n1)
+          [ -n "$FILE" ] || { echo "steam: could not resolve the linuxarm64 manifest" >&2; exit 1; }
+          if [ ! -f "$ZIP" ]; then
+            curl -L -o "$ZIP" "client-update.steamstatic.com/$FILE"
+          fi
+          unzip -o -qq "$ZIP" -d "$STEAMROOT"
+        fi
+        [ -f "$STEAMROOT/package/beta" ] || echo publicbeta > "$STEAMROOT/package/beta"
+        ln -sfn "$STEAMROOT" "$HOME/.steam/steam"
+        ln -sfn "$STEAMROOT" "$HOME/.steam/root"
+        ln -sfn "$STEAMROOT/linuxarm64" "$HOME/.steam/sdkarm64"
+        ln -sfn "$STEAMROOT/steamrtarm64" "$STEAMROOT/steamrt64"
+        touch "$STEAMROOT/.steam-enable-steamrt64-client"
+        chmod -R u+rwx "$STEAMROOT/steamrtarm64" 2>/dev/null || true
+        for b in steamwebhelper steamwebhelper.sh gldriverquery vulkandriverquery steamsysinfo steam; do
+          chmod +x "$STEAMROOT/steamrtarm64/$b" 2>/dev/null || true
+        done
+        exec "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
+      '';
+    in
+    {
+      environment.systemPackages = with pkgs; [
+        steamWrapper
+        sdl3
+        gtk2
+        libvpx
+        ibus
+        libva
+        unzip
+      ] ++ lib.optional (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.curl) pkgs.curl;
+
+      hardware.graphics.enable = true;
+    };
+}
