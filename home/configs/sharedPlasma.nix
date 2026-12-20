@@ -8,14 +8,9 @@
 }:
 let
   toggles = import ./../toggles.nix;
-  ruskWallpaper = pkgs.fetchurl {
-    url = "https://deprived.dev/assets/zhen/nixos/RuskBackground-nix.png";
-    hash = "sha256-bvwUuWclgAo3aBmG2H65YRUIFgh2xjiHMsICcZQOQf8=";
-  };
-  minecraftWallpaper = pkgs.fetchurl {
-    url = "https://deprived.dev/assets/zhen/nixos/MinecraftWallpaper.png";
-    hash = "sha256-3ojX5Pfao/D6EgQClXv/6hSvQbaloCW0FsSU9tRA5jM=";
-  };
+  # Wallpapers are not fetched at build time: the original URLs are gone.
+  # Drop a file in ~/Pictures and set it in System Settings, or point this at
+  # a local path.
 in
 {
   imports = [ ./ydotoolShortcuts.nix ];
@@ -24,7 +19,6 @@ in
     enable = true;
     overrideConfig = true;
     workspace = {
-      wallpaper = minecraftWallpaper;
       colorScheme = "BreezeDark";
       theme = "breeze_cursors";
       #
