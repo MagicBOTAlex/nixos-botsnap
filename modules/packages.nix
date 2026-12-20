@@ -15,6 +15,8 @@
         libGL yt-dlp jq opencode
         wezterm
         gh
+        # Discord: the official client is x86_64-only; Vesktop (Electron + Vencord) runs natively on aarch64
+        vesktop
       ];
       available = p: lib.meta.availableOn pkgs.stdenv.hostPlatform p;
     in
