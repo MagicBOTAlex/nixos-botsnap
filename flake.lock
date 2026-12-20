@@ -350,11 +350,11 @@
         "x1p42100-nixos": "x1p42100-nixos"
       },
       "locked": {
-        "lastModified": 1796404688,
-        "narHash": "sha256-vH+aPEitrWt86UVgb77J1ol0mgPPbbTFU6PGCEcCQhY=",
+        "lastModified": 1796487004,
+        "narHash": "sha256-yG9pfFSOoSQmpZlLzM0W2qcQEipddO0mGAfyvoucmI0=",
         "owner": "MagicBOTAlex",
         "repo": "snapdragon-nix",
-        "rev": "e2264a796d19ea95b30deb71b8ea1d56801170b1",
+        "rev": "6f12906bad897745f369f2bfd44258e355693643",
         "type": "github"
       },
       "original": {
