@@ -35,6 +35,8 @@
         libXrender
         libXtst
         libglvnd
+        libdrm
+        libxcb
       ];
       steamWrapper = pkgs.writeShellScriptBin "steam" ''
         set -e
