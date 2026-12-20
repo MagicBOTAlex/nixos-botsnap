@@ -43,6 +43,19 @@
         fontconfig
         freetype
         openal
+        # steamwebhelper (CEF)
+        libXcomposite
+        libXdamage
+        alsa-lib
+        cairo
+        cups
+        dbus
+        expat
+        mesa
+        nspr
+        nss
+        pango
+        libxkbcommon
       ];
       steamWrapper = pkgs.writeShellScriptBin "steam" ''
         set -e
