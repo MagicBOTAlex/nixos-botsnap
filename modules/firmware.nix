@@ -14,5 +14,9 @@ in
 {
   config.nixos.modules.botsnap = {
     snapdragon.firmware.path = dir;
+    # DSP speaker protection with V/I feedback in the normal system (not only the
+    # spk-protect boot entry). Its topology is calibrated for this unit and lives in the
+    # same firmware tree (speaker-protection/); without it nothing changes.
+    aspire.speakerVi.asDefault = true;
   };
 }
