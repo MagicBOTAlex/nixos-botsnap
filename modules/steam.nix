@@ -157,6 +157,14 @@
         if [ -x "$runtime_tools/steam-runtime-launcher-service" ]; then
           export PATH="$PATH:$runtime_tools"
         fi
+        # Install a real Steam app icon (the client ships only a TGA logo);
+        # the .desktop entry's Icon=steam otherwise resolves to a generic
+        # glyph in launchers/taskbars.
+        ICON="$HOME/.local/share/icons/hicolor/256x256/apps/steam.png"
+        if [ ! -f "$ICON" ] && [ -f "$STEAMROOT/resource/steam_logo_big.tga" ]; then
+          mkdir -p "$(dirname "$ICON")"
+          ffmpeg -y -loglevel error -i "$STEAMROOT/resource/steam_logo_big.tga" "$ICON" 2>/dev/null || true
+        fi
         # Steam's bundled libraries first: its SDL3 is newer than nixpkgs'.
         # Set inside the FHS guest so the guest's own libraries cannot shadow
         # the bundled ones (same ordering as Valve's bootstrap).

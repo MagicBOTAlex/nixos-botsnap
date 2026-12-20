@@ -16,7 +16,31 @@ in
   ++ lib.optional (toggles.vscode.enable or false) ./homeModules/vscode.nix;
 
   # packages only for this user
-  home.packages = [ ];
+  home.packages = with pkgs; [
+    comma
+    nix-index
+    # kvm-ok shim (cpu-checker has no aarch64 build; this checks /dev/kvm
+    # access and reports host KVM state).
+    (writeShellScriptBin "kvm-ok" ''
+      if [ ! -e /dev/kvm ]; then
+        echo "INFO: /dev/kvm does not exist"
+        echo "HINT: sudo modprobe kvm"
+        echo "KVM acceleration can NOT be used"
+        exit 1
+      fi
+      echo "INFO: /dev/kvm exists"
+      if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+        echo "INFO: /dev/kvm is readable and writable"
+      else
+        echo "INFO: /dev/kvm is NOT writable for this user (kvm group?)"
+      fi
+      echo "INFO: host kernel: $(uname -r) ($(uname -m))"
+      if dmesg 2>/dev/null | grep -qm1 "in_el2=1"; then
+        echo "INFO: EL2 detected (in_el2=1 in kernel log)"
+      fi
+      echo "KVM acceleration can be used"
+    '')
+  ];
 
   # env variables for this user
   home.sessionVariables = {

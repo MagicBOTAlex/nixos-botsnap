@@ -170,7 +170,7 @@ in
     [Wallet]
     Close When Idle=false
     Close on Screensaver=false
-    Enabled=false
+    Enabled=true
     First Use=false
     Idle Timeout=10
     Launch Manager=false

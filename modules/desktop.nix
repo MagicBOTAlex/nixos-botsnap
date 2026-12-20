@@ -11,6 +11,10 @@
       enable = true;
       user = "botsnap";
     };
+    # Auto-unlock KWallet at login (wallet password == login password) so the
+    # Secret Service is available from session start (Steam CEF needs it;
+    # without it the Store page stays black with keyring errors).
+    security.pam.services.sddm-autologin.kwallet.enable = true;
     services.xserver.xkb.layout = "dk";
   };
 }
