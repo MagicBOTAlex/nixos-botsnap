@@ -81,6 +81,9 @@ in
       plasmashell."kill window" = "Shift+Alt+F4";
       kwin = {
         "Window Maximize" = "Meta+Up";
+        # Meta+F1 is the terminal hotkey (homeModules/wezterm.nix); keep the
+        # desktop switch on KDE's other default binding only.
+        "Switch to Desktop 1" = "Ctrl+F1";
       };
       "services/systemsettings.desktop"."_launch" = [ ];
     };
