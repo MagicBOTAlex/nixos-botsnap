@@ -351,10 +351,10 @@
       },
       "locked": {
         "lastModified": 1796404688,
-        "narHash": "sha256-AshiNAEr/SMlZ+nOhricwvK0aonPGNoxtkLCFALQBj4=",
+        "narHash": "sha256-vH+aPEitrWt86UVgb77J1ol0mgPPbbTFU6PGCEcCQhY=",
         "owner": "MagicBOTAlex",
         "repo": "snapdragon-nix",
-        "rev": "cc9ff028b9555f814654d01ef1e631361100a5ab",
+        "rev": "e2264a796d19ea95b30deb71b8ea1d56801170b1",
         "type": "github"
       },
       "original": {
