@@ -61,7 +61,7 @@
           chmod +x "$STEAMROOT/steamrtarm64/$b" 2>/dev/null || true
         done
         export LD_LIBRARY_PATH="$STEAMROOT/steamrtarm64''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-        export LD_LIBRARY_PATH="/run/current-system/sw/lib:''${lib.makeLibraryPath libs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        export LD_LIBRARY_PATH="/run/current-system/sw/lib:${lib.makeLibraryPath libs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         exec "$STEAMROOT/steamrtarm64/steam" -noverifyfiles "$@"
       '';
     in
