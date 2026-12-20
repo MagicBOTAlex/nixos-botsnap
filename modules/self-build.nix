@@ -11,7 +11,9 @@
 # When the desktop is reachable, nrb evaluates the cross-compiled kernel instead
 # (SNAPDRAGON_CROSS=1, see snapdragon-nix kernel/build-pkgs.nix): those are the very
 # derivations the desktop builds, so with the desktop as a remote x86_64 builder the
-# kernel and its modules are copied from it, not compiled. When the desktop is not
+# kernel and its modules are copied from it, not compiled. SNAPDRAGON_CCACHE=1 as well,
+# because the desktop builds with it (it changes the kernel derivation): without it
+# nrb would ask for a kernel the desktop never built and compile it again. When the desktop is not
 # reachable, nrb builds natively; the first build after a kernel change then compiles
 # the kernel here (tens of minutes) and later rebuilds reuse it.
 { config, ... }:
@@ -33,7 +35,7 @@
           done
           if [ -n "$builder" ] && [ -z "''${NRB_NATIVE:-}" ]; then
             echo "nrb: $builder reachable: kernel and modules come from it (cross build)"
-            exec sudo env SNAPDRAGON_CROSS=1 nixos-rebuild "$action" --flake /etc/nixos --impure --fallback \
+            exec sudo env SNAPDRAGON_CROSS=1 SNAPDRAGON_CCACHE=1 nixos-rebuild "$action" --flake /etc/nixos --impure --fallback \
               --option builders "ssh-ng://$builder x86_64-linux ${key} 16 1 big-parallel,kvm,nixos-test - -" \
               --option builders-use-substitutes true "$@"
           fi
