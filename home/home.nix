@@ -11,7 +11,6 @@ in
     ./configs/sharedPlasma.nix
     ./configs/mineIcons.nix
     ./homeModules/btop.nix
-    ./homeModules/wezterm.nix
     ./homeModules/ptyxis.nix
 
   ]
