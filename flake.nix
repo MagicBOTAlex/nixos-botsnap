@@ -41,6 +41,10 @@
       url = "github:Davi-S/sddm-theme-minesddm";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Ptyxis fork with wezterm-like key handling and inline images, plus a
+    # patched VTE for OSC 52 clipboard and iTerm2/Kitty images.
+    ptyxis.url = "github:MagicBOTAlex/ptyxis-extended";
   };
 
   outputs =

@@ -12,6 +12,7 @@ in
     ./configs/mineIcons.nix
     ./homeModules/btop.nix
     ./homeModules/wezterm.nix
+    ./homeModules/ptyxis.nix
 
   ]
   ++ lib.optional (toggles.vscode.enable or false) ./homeModules/vscode.nix;

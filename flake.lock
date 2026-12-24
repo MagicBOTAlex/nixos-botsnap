@@ -268,15 +268,15 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1789921291,
-        "narHash": "sha256-Ft/BRnIqw1MywFoXydKobjjWmDFgDdYtSpJliE8+yUw=",
-        "owner": "NixOS",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "44a91898084f46797b5fac650c7e8c9ac38c43d4",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
-        "owner": "NixOS",
+        "owner": "nixos",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
@@ -358,6 +358,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1789921291,
+        "narHash": "sha256-Ft/BRnIqw1MywFoXydKobjjWmDFgDdYtSpJliE8+yUw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "44a91898084f46797b5fac650c7e8c9ac38c43d4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "plasma-manager": {
       "inputs": {
         "home-manager": [
@@ -378,6 +394,24 @@
       "original": {
         "owner": "nix-community",
         "repo": "plasma-manager",
+        "type": "github"
+      }
+    },
+    "ptyxis": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796560028,
+        "narHash": "sha256-YfFeKlEmjw8Qt24CHt/+LOIzHSf+9CoeiUt6ooE/BXI=",
+        "owner": "MagicBOTAlex",
+        "repo": "ptyxis-extended",
+        "rev": "e78b7d52e9ee495fd004e052ea96cf8356516f65",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MagicBOTAlex",
+        "repo": "ptyxis-extended",
         "type": "github"
       }
     },
@@ -413,6 +447,7 @@
         ],
         "nixpkgs-unstable": "nixpkgs-unstable",
         "plasma-manager": "plasma-manager",
+        "ptyxis": "ptyxis",
         "snapdragon": "snapdragon",
         "spicetify-nix": "spicetify-nix"
       }
@@ -457,7 +492,7 @@
         "flake-parts": "flake-parts_3",
         "import-tree": "import-tree_2",
         "linux-src": "linux-src",
-        "nixpkgs": "nixpkgs",
+        "nixpkgs": "nixpkgs_2",
         "x1p42100-nixos": "x1p42100-nixos"
       },
       "locked": {
