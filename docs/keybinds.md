@@ -3,11 +3,11 @@
 All of these are global KDE shortcuts unless noted. The plasma-manager set
 lives in `home/configs/sharedPlasma.nix`; the ydotool ones in
 `home/configs/ydotoolShortcuts.nix`; the terminal one in
-`home/homeModules/wezterm.nix`.
+`home/homeModules/ptyxis.nix`.
 
 | Shortcut | Action | Defined in |
 |---|---|---|
-| `Meta+F1` | launch WezTerm | `wezterm.nix` |
+| `Meta+F1` | launch Ptyxis | `ptyxis.nix` |
 | `Meta+S` | application launcher | `sharedPlasma.nix` |
 | `Meta+Up` | maximize window | `sharedPlasma.nix` |
 | `Shift+Alt+F4` | close window | `sharedPlasma.nix` |

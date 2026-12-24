@@ -16,7 +16,6 @@
         alsa-utils alsa-tools pulseaudioFull dnsmasq hunspell
         hunspellDicts.da-dk sublime-merge drawio haruna toybox gitoxide
         libGL yt-dlp jq opencode
-        wezterm
         gh
         # Discord: the official client is x86_64-only; Vesktop (Electron + Vencord) runs natively on aarch64
         vesktop

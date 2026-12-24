@@ -52,7 +52,7 @@ home/
   home.nix           home-manager entry point
   modules/fish.nix   aliases and abbreviations
   modules/nvim.nix   editor configuration
-  homeModules/       wezterm and btop configuration
+  homeModules/       ptyxis and btop configuration
   configs/           plasma-manager configuration
 docs/
   keybinds.md        every custom shortcut
@@ -102,8 +102,8 @@ are identical, so the store path is the same.
   plasma-manager merges into the existing KDE configuration instead of
   replacing it. Shortcuts and other settings changed in System Settings
   persist across rebuilds.
-- The wezterm hotkey (`Meta+F1`) and the ydotool keyboard-mouse hotkeys need
-  `home/homeModules/wezterm.nix` and `modules/ydotool.nix`; both are included.
+- The terminal hotkey (`Meta+F1`) and the ydotool keyboard-mouse hotkeys need
+  `home/homeModules/ptyxis.nix` and `modules/ydotool.nix`; both are included.
 - FEX-Emu is registered for x86-64 binaries; see `docs/fex.md` for the rootfs.
 - Spotify (x86_64-only) runs under box64, not FEX: FEX crashes it after a minute or
   two. `modules/spotify.nix` registers box64 as the x86_64 handler in a private

@@ -69,7 +69,7 @@ in
   programs.plasma = {
     hotkeys.commands."ptyxis" = {
       name = "Launch Ptyxis";
-      key = "Meta+Return";
+      key = "Meta+F1";
       command = "ptyxis --new-window";
     };
 
