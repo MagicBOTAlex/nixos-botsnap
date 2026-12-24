@@ -25,6 +25,8 @@ let
     "org.kde.dolphin.desktop" = { package = pkgs.kdePackages.dolphin; icon = icons.chest; };
     # Vesktop, shown as Discord
     "vesktop.desktop" = { package = pkgs.vesktop; icon = icons.diamondOre; name = "Discord"; };
+    # WezTerm (the reference desktop used the Iso Computer icon)
+    "org.wezfurlong.wezterm.desktop" = { package = pkgs.wezterm; icon = ../files/wezterm-mineicon.png; };
   };
 
   withIcon = file: a: pkgs.runCommand "mine-icon-${file}" { } ''

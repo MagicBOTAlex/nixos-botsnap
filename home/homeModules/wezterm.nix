@@ -1,6 +1,7 @@
 { pkgs, lib, ... }:
 let
   toggles = import ./../toggles.nix;
+  mineIcon = ../files/wezterm-mineicon.png;
 in
 {
   programs.wezterm = {
@@ -23,6 +24,7 @@ in
 
       config.enable_wayland = false
       config.color_scheme = 'Catppuccin Mocha'
+      config.window_icon = "${mineIcon}"
 
       return config
     '';
@@ -42,6 +44,7 @@ in
   xdg.desktopEntries."org.wezfurlong.wezterm" = {
     name = "WezTerm";
     comment = "A GPU-accelerated cross-platform terminal emulator and multiplexer";
+    icon = mineIcon;
     exec = "wezterm start --cwd .";
     categories = [
       "System"
